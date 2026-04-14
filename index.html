@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>頻率療癒 Frequency Healing Pro</title>
+    <style>
+        /* --- 介面與排版 --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; padding: 15px; box-sizing: border-box;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-around;
+            min-height: 100vh; text-align: center; overflow: hidden;
+            background-image: url('https://i.ibb.co/9dTk0jB/e7ae553c-887b-41e5-960a-996f3c864e81.jpg');
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+            background-attachment: fixed; background-color: #f4f1e9;
+        }
+
+        body::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: -1;
+        }
+
+        body > * { position: relative; z-index: 1; }
+
+        .top-right-label {
+            position: absolute; top: 25px; right: 25px;
+            color: #ffffff; font-size: 1.15rem; font-weight: 600;
+            letter-spacing: 1px; text-shadow: 0 2px 5px rgba(0,0,0,0.6);
+        }
+
+        header { margin-top: 40px; }
+        header h1 { font-weight: 500; margin-bottom: 5px; color: #ffffff; text-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+        header p { font-size: 0.9rem; color: #ffffff; opacity: 0.8; margin-top: 0; letter-spacing: 0.5px; font-weight: 300; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+
+        /* --- 九宮格 --- */
+        .frequency-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+            width: 100%; max-width: 360px; margin: 15px 0;
+        }
+
+        .freq-card {
+            background-color: rgba(255, 255, 255, 0.75); border-radius: 20px; border: none;
+            padding: 25px 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s; aspect-ratio: 1 / 1;
+        }
+
+        .freq-card.playing {
+            background-color: rgba(255, 255, 255, 0.95); transform: scale(1.05); box-shadow: 0 0 20px rgba(0, 122, 255, 0.5);
+        }
+
+        .freq-title { color: #007aff; font-size: 1.05rem; font-weight: 600; margin: 0 0 5px 0; }
+        .freq-desc { color: #555; font-size: 0.75rem; margin: 0; font-weight: 300; }
+
+        /* --- 控制列 (Binaural & Timer) --- */
+        .section-label {
+            color: #ffffff; font-size: 0.75rem; letter-spacing: 1px; font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5); margin-bottom: 8px; margin-top: 5px;
+        }
+
+        .control-row {
+            display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 15px; flex-wrap: wrap;
+        }
+
+        .ctrl-btn {
+            background-color: rgba(255, 255, 255, 0.85); border: 1px solid #c7c7cc; border-radius: 20px;
+            padding: 7px 14px; color: #1c1c1e; font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+        }
+        
+        .ctrl-btn.active-timer { background-color: #007aff; color: white; border-color: #007aff; }
+        .ctrl-btn.active-binaural { background-color: #5e5ce6; color: white; border-color: #5e5ce6; } /* 紫色代表雙耳波段 */
+
+        .close-btn {
+            background-color: white; border: 1px solid #ff3b30; border-radius: 50%;
+            width: 34px; height: 34px; color: #ff3b30; font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+
+        footer p { font-size: 0.7rem; color: #e0e0e0; letter-spacing: 1px; margin-top: 10px; font-weight: 400; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+
+    </style>
+</head>
+<body>
+
+<audio id="bg-audio" loop playsinline src="data:audio/mpeg;base64,//OExAAAAANIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq/zRMAAAABAAABpAAA//OExEQAAAANIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"></audio>
+
+<div class="top-right-label">台東 72 小時</div>
+
+<header>
+    <h1>頻率療癒</h1>
+    <p>Frequency Healing</p>
+</header>
+
+<section class="frequency-grid">
+    <button class="freq-card" onclick="toggleFrequency(432, this, '睡眠')">
+        <h2 class="freq-title">睡眠</h2>
+        <p class="freq-desc">432 Hz</p>
+    </button>
+    <button class="freq-card" onclick="toggleFrequency(741, this, '溫習')">
+        <h2 class="freq-title">溫習</h2>
+        <p class="freq-desc">741 Hz</p>
+    </button>
+    <button class="freq-card" onclick="toggleFrequency(147, this, '止痛')">
+        <h2 class="freq-title">止痛</h2>
+        <p class="freq-desc">147 Hz</p>
+    </button>
+    <button class="freq-card" onclick="toggleFrequency(528, this, '正面')">
+        <h2 class="freq-title">正面</h2>
+        <p class="freq-desc">528 Hz</p>
+    </button>
+    <button class="freq-card" onclick="toggleFrequency(396, this, '安全')">
+        <h2 class="freq-title">安全</h2>
+        <p class="freq-desc">396 Hz</p>
+    </button>
+    <button class="freq-card" onclick="toggleFrequency(639, this, '幸福')">
+        <h2 class="freq-title">幸福</h2>
+        <p class="freq-desc">639 Hz</p>
+    </button>
+    <button class="freq-card" onclick="toggleFrequency(852, this, '平靜')">
+        <h2 class="freq-title">平靜</h2>
+        <p class="freq-desc">852 Hz</p>
+    </button>
+    <button class="freq-card" onclick="toggleFrequency(285, this, '修復')">
+        <h2 class="freq-title">修復</h2>
+        <p class="freq-desc">285 Hz</p>
+    </button>
+    <button class="freq-card" onclick="toggleFrequency(963, this, '靈性')">
+        <h2 class="freq-title">靈性</h2>
+        <p class="freq-desc">963 Hz</p>
+    </button>
+</section>
+
+<div class="section-label">雙耳波段模式 (需佩戴耳機) 🎧</div>
+<section class="control-row">
+    <button class="ctrl-btn b-btn active-binaural" onclick="setBinaural(0, this)">純音 (關閉)</button>
+    <button class="ctrl-btn b-btn" onclick="setBinaural(10, this)">Alpha 波 (專注)</button>
+    <button class="ctrl-btn b-btn" onclick="setBinaural(6, this)">Theta 波 (冥想)</button>
+    <button class="ctrl-btn b-btn" onclick="setBinaural(3, this)">Delta 波 (深睡)</button>
+</section>
+
+<section class="control-row">
+    <button class="ctrl-btn t-btn" onclick="setTimer(15, this)">15 min</button>
+    <button class="ctrl-btn t-btn" onclick="setTimer(30, this)">30 min</button>
+    <button class="ctrl-btn t-btn" onclick="setTimer(60, this)">60 min</button>
+    <button class="close-btn" onclick="stopAll()">×</button>
+</section>
+
+<footer>
+    <p>MINIMALIST SOUNDS</p>
+</footer>
+
+<script>
+    let audioCtx = null;
+    const activeSounds = new Map(); 
+    let timerTimeout = null;
+    let currentBinauralBeat = 0; // 預設 0Hz (無雙耳效果)
+    const bgAudio = document.getElementById('bg-audio');
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function setupLockScreen() {
+        if ('mediaSession' in navigator) {
+            const activeTitles = Array.from(activeSounds.values()).map(s => s.titleName).join(', ');
+            let titleString = activeTitles ? activeTitles + ' 療癒中' : '台東 72 小時';
+            
+            // 如果開了雙耳波段，在鎖屏加上提示
+            if(activeTitles && currentBinauralBeat > 0) titleString += ' (雙耳模式)';
+
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: titleString,
+                artist: '台東 72 小時',
+                album: 'Frequency Healing Pro',
+                artwork: [{ src: 'https://i.ibb.co/9dTk0jB/e7ae553c-887b-41e5-960a-996f3c864e81.jpg', sizes: '512x512', type: 'image/jpeg' }]
+            });
+
+            navigator.mediaSession.setActionHandler('pause', function() { stopAll(); });
+        }
+    }
+
+    // ⭐ 動態切換雙耳波段
+    function setBinaural(beatHz, btn) {
+        initAudio();
+        currentBinauralBeat = beatHz;
+
+        // 更新 UI
+        document.querySelectorAll('.b-btn').forEach(b => b.classList.remove('active-binaural'));
+        btn.classList.add('active-binaural');
+
+        // 如果有聲音播緊，立刻無縫動態變更右耳的頻率！
+        activeSounds.forEach((sound, freq) => {
+            // 平滑過渡到新頻率 (防止「啪」一聲)
+            sound.oscR.frequency.linearRampToValueAtTime(freq + currentBinauralBeat, audioCtx.currentTime + 0.5);
+        });
+        
+        setupLockScreen();
+    }
+
+    function toggleFrequency(freq, btn, titleName) {
+        initAudio();
+        bgAudio.play().catch(e => console.log(e)); 
+        
+        if (activeSounds.has(freq)) {
+            const sound = activeSounds.get(freq);
+            sound.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+            setTimeout(() => {
+                try { sound.oscL.stop(); } catch(e) {}
+                try { sound.oscR.stop(); } catch(e) {}
+            }, 300);
+            
+            activeSounds.delete(freq);
+            btn.classList.remove('playing');
+            if (activeSounds.size === 0) bgAudio.pause();
+            
+        } else {
+            // 👉 Binaural Beats 核心：建立兩個發聲器 (左右耳)
+            const oscL = audioCtx.createOscillator();
+            const oscR = audioCtx.createOscillator();
+            const pannerL = audioCtx.createStereoPanner();
+            const pannerR = audioCtx.createStereoPanner();
+            const gain = audioCtx.createGain();
+
+            oscL.type = 'sine';
+            oscR.type = 'sine';
+
+            // 左耳：原始頻率
+            oscL.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            // 右耳：原始頻率 + 雙耳波段差異
+            oscR.frequency.setValueAtTime(freq + currentBinauralBeat, audioCtx.currentTime);
+
+            // 聲道分離 (左耳 -1, 右耳 1)
+            pannerL.pan.value = -1;
+            pannerR.pan.value = 1;
+
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 0.5); // 防止疊加爆音
+
+            // 連接路線：Oscillator -> Panner -> Gain -> Destination
+            oscL.connect(pannerL);
+            pannerL.connect(gain);
+            oscR.connect(pannerR);
+            pannerR.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            oscL.start();
+            oscR.start();
+
+            activeSounds.set(freq, { oscL: oscL, oscR: oscR, gain: gain, titleName: titleName });
+            btn.classList.add('playing');
+        }
+
+        setupLockScreen();
+    }
+
+    function stopAll() {
+        bgAudio.pause();
+
+        activeSounds.forEach((sound, freq) => {
+            sound.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+            setTimeout(() => {
+                try { sound.oscL.stop(); } catch(e) {}
+                try { sound.oscR.stop(); } catch(e) {}
+            }, 300);
+        });
+
+        activeSounds.clear();
+        document.querySelectorAll('.freq-card').forEach(card => card.classList.remove('playing'));
+        
+        if (timerTimeout) {
+            clearTimeout(timerTimeout);
+            timerTimeout = null;
+        }
+        document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active-timer'));
+        setupLockScreen();
+    }
+
+    function setTimer(minutes, btn) {
+        initAudio();
+        if (activeSounds.size === 0) {
+            alert("請先選擇至少一個頻率播放，再設定時間");
+            return;
+        }
+        
+        document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active-timer'));
+        btn.classList.add('active-timer');
+
+        if (timerTimeout) clearTimeout(timerTimeout);
+        timerTimeout = setTimeout(() => { stopAll(); }, minutes * 60 * 1000);
+    }
+</script>
+
+</body>
+</html>
